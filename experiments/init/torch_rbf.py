@@ -26,7 +26,7 @@ class RBF(nn.Module):
             distances.
     """
 
-    def __init__(self, v, out_features, basis_func):
+    def __init__(self, in_features, out_features, basis_func):
         super(RBF, self).__init__()
         self.in_features = in_features
         self.out_features = out_features
