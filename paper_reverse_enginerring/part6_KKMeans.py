@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
+sys.path.append('../pygkernels')
 from _datasets_kkmeans import datasets_kkmeans_any
 from pygkernels.measure import kernels
 from pygkernels.scenario import d3_colors
@@ -22,15 +22,15 @@ dataset_names = [
     'karate',
     'polbooks',
     # '',
-    'news_2cl_1',
-    'news_2cl_2',
-    'news_2cl_3',
-    'news_3cl_1',
-    'news_3cl_2',
-    'news_3cl_3',
-    'news_5cl_1',
-    'news_5cl_2',
-    'news_5cl_3',
+    'news_2cl1',
+    'news_2cl2',
+    'news_2cl3',
+    'news_3cl1',
+    'news_3cl2',
+    'news_3cl3',
+    'news_5cl1',
+    'news_5cl2',
+    'news_5cl3',
 ]
 
 

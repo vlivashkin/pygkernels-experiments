@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from tqdm import tqdm
 
-sys.path.append('../..')
+sys.path.append('../../pygkernels')
 from pygkernels.util import load_or_calc_and_save
 from pygkernels.measure import kernels
 from pygkernels.cluster import KKMeans as KKMeans

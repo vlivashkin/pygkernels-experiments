@@ -6,9 +6,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
+sys.path.append('../pygkernels')
 from _generated_kkmeans import generated_kkmeans_any
-from pygkernels.graphs.generator import StochasticBlockModel
+from pygkernels.data import StochasticBlockModel
 from pygkernels.measure import *
 from pygkernels.scenario import RejectCurve, d3_colors
 from pygkernels.util import load_or_calc_and_save
@@ -32,8 +32,8 @@ distances_kernels_pairs = [
     ('logPPR', logPPR_H, logPPR_D),
     ('ModifPPR', ModifPPR_H, ModifPPR_D),
     ('logModifPPR', logModifPPR_H, logModifPPR_D),
-    ('HeatPPR', HeatPPR_H, HeatPPR_D),
-    ('logHeatPPR', logHeatPPR_H, logHeatPPR_D),
+    ('HeatPR', HeatPR_H, HeatPR_D),
+    ('logHeatPR', logHeatPR_H, logHeatPR_D),
     ('SP-CT', SPCT_H, SPCT_D),
     ('SP', SP_K, SP_D),
     ('CT', CT_H, CT_D)
@@ -46,11 +46,14 @@ all_distances = [x[2] for x in distances_kernels_pairs]
 
 @load_or_calc_and_save('cache/p4_rc.pkl')
 def _calc(n_graphs=100, n_params=None, n_jobs=None):
-    cache_kkmeans, init = generated_kkmeans_any(), 'k-means++'
-    result_params = defaultdict(lambda: defaultdict(dict))  # choose k-means++ init
+    cache_kkmeans = generated_kkmeans_any()
+    result_params = defaultdict(dict)
     for column in cache_kkmeans.keys():
-        for kernel_name in cache_kkmeans[column].keys():
-            result_params[column][kernel_name] = cache_kkmeans[column][kernel_name][init]['best_param']
+        for _, kernel, distance in distances_kernels_pairs:  # names of Katz_H and Katz_D are different
+            if kernel.name in cache_kkmeans[column]:
+                result_params[column][distance.name] = cache_kkmeans[column][kernel.name]['best_param']
+            else:  # SP and CT have no parameter
+                result_params[column][distance.name] = 0
 
     columns = [  # n_nodes, n_classes, p_in, p_out
         (100, 2, 0.3, 0.05),
@@ -101,8 +104,8 @@ def _draw_avg(tpr_all, out_name, allowed_measures=None):
         if allowed_measures is not None and measure_name not in allowed_measures:
             continue
         tpr_measure = tpr_all[measure_name]
-        axi.plot(np.array(list(tpr_measure.keys()), dtype=np.float) / 100, list(tpr_measure.values()),
-                 label=measure_name, color=d3_colors[measure_name])
+        axi.plot(np.array(list(tpr_measure.keys()), dtype=float) / 100, list(tpr_measure.values()),
+                 label=measure_name, color=d3_colors.get(measure_name))
     axi.set_xlabel("nodes from different classes")
     axi.set_ylabel("nodes from the same class")
 
@@ -143,7 +146,7 @@ def calc_part4(n_graphs=100):
             tpr_all[measure_name][bucket] = np.mean([x[bucket] for x in tpr_measure])
 
     _draw_avg(tpr_all, './results/p4-avg.png')  # draw all in one pic
-    _draw_avg(tpr_all, './results/p4-avg-4best.png', ['SCCT', 'HeatPPR', 'logNHeat', 'logComm'])  # draw 4 best measures
+    _draw_avg(tpr_all, './results/p4-avg-4best.png', ['SCCT', 'HeatPR', 'logNHeat', 'logComm'])  # draw 4 best measures
     _print_avg_results(tpr_all, './results/p4-auc.tsv')
 
 

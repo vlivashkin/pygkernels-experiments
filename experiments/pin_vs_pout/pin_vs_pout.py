@@ -4,12 +4,13 @@ from itertools import product
 
 import matplotlib.pyplot as plt
 import numpy as np
+import torch
 from sklearn.metrics import adjusted_rand_score
 from tqdm import tqdm
 
-sys.path.append('../..')
+sys.path.append('../../pygkernels')
 from pygkernels.util import load_or_calc_and_save
-from pygkernels.graphs.generator import StochasticBlockModel
+from pygkernels.data import StochasticBlockModel
 from pygkernels.measure import kernels
 from pygkernels.cluster import KKMeans as KKMeans
 from pygkernels.scenario import ParallelByGraphs, d3_colors
@@ -87,7 +88,7 @@ def calc(n, k, estimator, p_ins, p_outs, pin_pout_step, experiment_name):
     n_graphs = 50
     n_params = 31
     n_jobs = 12
-    n_gpu = 4
+    n_gpu = torch.cuda.device_count()
 
     picture_results = PlotResults(experiment_name, p_ins.shape[0], p_outs.shape[0])
     for p_in, p_out in tqdm(list(product(p_ins, p_outs)), desc=experiment_name):  # one pixel

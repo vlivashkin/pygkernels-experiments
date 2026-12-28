@@ -6,7 +6,7 @@ from itertools import product
 import matplotlib.pyplot as plt
 
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
+sys.path.append('../pygkernels')
 from _generated_kkmeans import generated_kkmeans_any
 from _generated_kward import generated_kward
 from pygkernels.measure import kernels
@@ -20,14 +20,14 @@ def _plot_log_results(results, img_path):
     for idx_i, estimator in enumerate(['KKMeans', 'KWard']):
         ax[idx_i][0].set_ylabel(f'{estimator}, ARI')
         for idx_j, (name_plain, name_log, xlim, ylim) in enumerate([
-            ('pWalk', 'Walk', (0, 1), (0, 1.05)),
+            ('Katz', 'logKatz', (0, 1), (0, 1.05)),
             ('For', 'logFor', (0, 1), (0, 1.05)),
             ('Comm', 'logComm', (0, 1), (0, 1.05)),
             ('Heat', 'logHeat', (0, 1), (0, 1.05)),
             ('NHeat', 'logNHeat', (0, 1), (0, 1.05)),
             ('PPR', 'logPPR', (0, 1), (0, 1.05)),
             ('ModifPPR', 'logModifPPR', (0, 1), (0, 1.05)),
-            ('HeatPPR', 'logHeatPPR', (0, 1), (0, 1.05))
+            ('HeatPR', 'logHeatPR', (0, 1), (0, 1.05))
         ]):
             toplot = [
                 ('plain', *[results[estimator][name_plain][x] for x in ['x', 'y', 'error']]),
@@ -47,14 +47,14 @@ def _plot_log_results4(results, img_path):
     fig, ax = plt.subplots(2, 4, figsize=(7, 5), sharex=True, sharey=True)
     # plt.subplots_adjust(hspace=.3, wspace=.2)
     for idx_j, (name_plain, name_log, xlim, ylim) in enumerate([
-        ('pWalk', 'Walk', (0, 1), (0, 1.05)),
+        ('Katz', 'logKatz', (0, 1), (0, 1.05)),
         ('For', 'logFor', (0, 1), (0, 1.05)),
         ('Comm', 'logComm', (0, 1), (0, 1.05)),
         ('Heat', 'logHeat', (0, 1), (0, 1.05)),
         ('NHeat', 'logNHeat', (0, 1), (0, 1.05)),
         ('PPR', 'logPPR', (0, 1), (0, 1.05)),
         ('ModifPPR', 'logModifPPR', (0, 1), (0, 1.05)),
-        ('HeatPPR', 'logHeatPPR', (0, 1), (0, 1.05))
+        ('HeatPR', 'logHeatPR', (0, 1), (0, 1.05))
     ]):
         toplot = [
             ("KKMeans, plain", *[results['KKMeans'][name_plain][x] for x in ['x', 'y', 'error']]),
@@ -76,7 +76,6 @@ def calc_part2(n_graphs=200, n_jobs=6):
     cache_kkmeans = generated_kkmeans_any(n_graphs=n_graphs, n_jobs=n_jobs)
     cache_kward = generated_kward(n_graphs=n_graphs, n_jobs=n_jobs)
 
-    init = 'any'
     columns = [
         (100, 2, 0.2, 0.05),
         (102, 3, 0.3, 0.1),
@@ -85,7 +84,7 @@ def calc_part2(n_graphs=200, n_jobs=6):
 
     results = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
     for column, kernel in product(columns, kernels):
-        results[column]['KKMeans'][kernel.name] = cache_kkmeans[column][kernel.name][init]
+        results[column]['KKMeans'][kernel.name] = cache_kkmeans[column][kernel.name]
         results[column]['KWard'][kernel.name] = cache_kward[column][kernel.name]
 
     _plot_log_results(results[(100, 2, 0.2, 0.05)], 'results/p2-g100_2_02_005-1.png')

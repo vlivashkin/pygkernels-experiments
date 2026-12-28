@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
+sys.path.append('../pygkernels')
 from _datasets_kward import datasets_kward
 from pygkernels.measure import kernels
 from pygkernels.scenario import d3_colors
@@ -23,16 +23,15 @@ dataset_names = [
     'karate',
     'polbooks',
     '',
-    'news_2cl_1',
-    # 'news_2cl_1_numpy',
-    'news_2cl_2',
-    'news_2cl_3',
-    'news_3cl_1',
-    'news_3cl_2',
-    'news_3cl_3',
-    'news_5cl_1',
-    'news_5cl_2',
-    'news_5cl_3',
+    'news_2cl1',
+    'news_2cl2',
+    'news_2cl3',
+    'news_3cl1',
+    'news_3cl2',
+    'news_3cl3',
+    'news_5cl1',
+    'news_5cl2',
+    'news_5cl3',
 ]
 
 
@@ -77,7 +76,7 @@ def _print_results(results, filename):
 
 
 def calc_part6(n_jobs=6):
-    results = datasets_kward(n_params=101, n_jobs=n_jobs, backend='pytorch')
+    results = datasets_kward(n_params=101, n_jobs=n_jobs)
 
     _plot_sorted(results, './results/p6-KWard-sorted.png')
     _print_results(results, './results/p6-KWard-results.tsv')

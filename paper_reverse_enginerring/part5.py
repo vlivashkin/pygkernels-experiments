@@ -4,12 +4,13 @@ from collections import defaultdict
 
 import matplotlib.pyplot as plt
 import numpy as np
+import torch
 from sklearn.metrics import adjusted_rand_score
 from tqdm import tqdm
 
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
-from pygkernels.graphs.generator import StochasticBlockModel
+sys.path.append('../pygkernels')
+from pygkernels.data import StochasticBlockModel
 from pygkernels.measure import kernels
 from pygkernels.cluster.kkmeans import KKMeans as KKMeans
 from pygkernels.scenario import ParallelByGraphs, d3_colors
@@ -19,12 +20,12 @@ from pygkernels.util import load_or_calc_and_save, ddict2dict
 @load_or_calc_and_save('./cache/p5_2class.pkl')
 def _calc5_vary1(n_graphs=200, n_params=101, n_jobs=6):
     results = defaultdict(lambda: defaultdict(list))
-    classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=False)
+    classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=False, ignore_errors=True)
     for first_class in tqdm(sorted([1, 2, 3, 7] + list(range(0, 51, 5)))):
         graphs, info = StochasticBlockModel(100, 2, p_in=0.3, p_out=0.1, cluster_sizes=[first_class, 100 - first_class]) \
             .generate_graphs(n_graphs)
         for measure_class in tqdm(kernels, desc=str(first_class)):
-            x, y, error = classic_plot.perform(KKMeans, measure_class, graphs, 2, n_jobs=n_jobs)
+            x, y, error = classic_plot.perform(KKMeans, measure_class, graphs, 2, n_jobs=n_jobs, n_gpu=torch.cuda.device_count())
             _, best_y = sorted(zip(x, y), key=lambda x: -x[1])[0]
             mean_y = np.mean(y)
             results[measure_class.name][first_class] = (best_y, mean_y)
@@ -46,9 +47,9 @@ def _calc5_6cl(n_graphs=100, n_params=101, n_jobs=6):
         .generate_graphs(n_graphs)
 
     results = {}
-    classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=True)
+    classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=True, ignore_errors=True)
     for measure_class in kernels:
-        x, y, error = classic_plot.perform(KKMeans, measure_class, graphs, 2, n_jobs=n_jobs)
+        x, y, error = classic_plot.perform(KKMeans, measure_class, graphs, 2, n_jobs=n_jobs, n_gpu=torch.cuda.device_count())
         results[measure_class.name] = (x, y, error)
     return results
 
@@ -112,7 +113,7 @@ def calc_part5(n_graphs=200, n_params=101, n_jobs=6):
     results = _calc5_vary1(n_graphs=n_graphs, n_params=n_params, n_jobs=n_jobs)
     _draw5_vary1(results, out_name='./results/p5-vary1.png')
     _draw5_vary1(results, out_name='./results/p5-vary1-4best.png',
-                 allowed_measures=['logComm', 'logNHeat', 'SCCT', 'HeatPPR'])
+                 allowed_measures=['logComm', 'logNHeat', 'SCCT', 'HeatPR'])
 
     # 5.2 6 clusters
     results = _calc5_6cl(n_graphs=n_graphs, n_params=n_params, n_jobs=n_jobs)
