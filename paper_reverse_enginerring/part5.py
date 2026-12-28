@@ -49,7 +49,7 @@ def _calc5_6cl(n_graphs=100, n_params=101, n_jobs=6):
     results = {}
     classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=True, ignore_errors=True)
     for measure_class in kernels:
-        x, y, error = classic_plot.perform(KKMeans, measure_class, graphs, 2, n_jobs=n_jobs, n_gpu=torch.cuda.device_count())
+        x, y, error = classic_plot.perform(KKMeans, measure_class, graphs, 6, n_jobs=n_jobs, n_gpu=torch.cuda.device_count())
         results[measure_class.name] = (x, y, error)
     return results
 
