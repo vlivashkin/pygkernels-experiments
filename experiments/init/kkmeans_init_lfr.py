@@ -103,9 +103,9 @@ def perform_kernel(dataset_name, graphs, kernel_class, n_params, n_jobs, n_gpu, 
     @load_or_calc_and_save(f'{root}/{column_str}/{column_str}_{kernel_class.name}_results.pkl', ignore_if_exist=True)
     def _calc(n_graphs=None, n_params=n_params, n_jobs=n_jobs):
         kmeans = partial(KKMeans, n_clusters=k, init='any', n_init=N_INITS, init_measure='modularity')
-        for graph_idx, graph in enumerate(graphs):
-            perform_graph(graph, kernel_class, kmeans(device=graph_idx % n_gpu, random_state=2000 + graph_idx),
-                          n_params=n_params, graph_idx=graph_idx)
+        return [perform_graph(graph, kernel_class, kmeans(device=graph_idx % n_gpu, random_state=2000 + graph_idx),
+                              n_params=n_params, graph_idx=graph_idx)
+                for graph_idx, graph in enumerate(graphs)]
 
     return _calc(n_graphs=None, n_params=n_params, n_jobs=n_jobs)
 
