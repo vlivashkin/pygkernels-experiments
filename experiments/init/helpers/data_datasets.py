@@ -112,16 +112,16 @@ class Datasets_Data(Data):
         elif feature == 'density':
             return nx.density(G)
         elif feature == 'avg_deg':
-            return np.mean(G.degree)
+            return np.mean([d for _, d in G.degree])
         elif feature == 'std_deg':
-            return np.std(G.degree)
+            return np.std([d for _, d in G.degree])
         elif feature == 'avg(deg | deg > avg_deg)':
-            deg = np.array(G.degree)
+            deg = np.array([d for _, d in G.degree])
             return np.mean(deg[deg > np.mean(deg)])
         elif feature == 'median_deg':
-            return np.median(G.degree)
+            return np.median([d for _, d in G.degree])
         elif feature == 'max_deg':
-            return np.max(G.degree)
+            return np.max([d for _, d in G.degree])
         elif feature == 'avg_sp':
             return nx.average_shortest_path_length(G)
         elif feature == 'std_sp':
