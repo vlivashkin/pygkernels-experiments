@@ -88,7 +88,7 @@ def generate_proper_graph():
         manager = mp.Manager()
         return_dict = manager.dict()
 
-        proc = mp.Process(target=generate_graph, args=(return_dict,))
+        proc = mp.get_context('fork').Process(target=generate_graph, args=(return_dict,))
         proc.start()
         proc.join(30)
         try:
