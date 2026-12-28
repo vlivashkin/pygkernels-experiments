@@ -4,13 +4,14 @@ from functools import partial
 from itertools import product
 
 import numpy as np
+import torch
 from sklearn.metrics import adjusted_rand_score
 from tqdm import tqdm
 
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
+sys.path.append('../pygkernels')
 from pygkernels.cluster import KKMeans as KKMeans
-from pygkernels.graphs.generator import StochasticBlockModel
+from pygkernels.data import StochasticBlockModel
 from pygkernels.measure import kernels
 from pygkernels.scenario import ParallelByGraphs
 from pygkernels.util import load_or_calc_and_save
@@ -23,14 +24,15 @@ def _calc_best_params(column, init, n_graphs=100, n_params=31, n_jobs=-1):
 
     n_nodes, n_classes, p_in, p_out = column
     graphs, _ = StochasticBlockModel(n_nodes, n_classes, p_in=p_in, p_out=p_out).generate_graphs(n_graphs)
-    classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=False, verbose=False)
+    classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=False, verbose=False, ignore_errors=True)
 
     best_params = {}
     for measure_class in tqdm(kernels, desc=str(column)):
         estimator = partial(KKMeans, init=init)
-        x, y, error = classic_plot.perform(estimator, measure_class, graphs, n_classes, n_jobs=n_jobs)
+        x, y, error = classic_plot.perform(estimator, measure_class, graphs, n_classes, n_jobs=n_jobs,
+                                           n_gpu=torch.cuda.device_count())
         best_idx = np.argmax(y)
-        percentile_idx = list(y).index(np.percentile(y, 90, interpolation='lower'))
+        percentile_idx = list(y).index(np.percentile(y, 90, method='lower'))
 
         print(f'{column} {measure_class.name} {init}')
         print(f'\tbest param: {x[best_idx]:0.2f}\tari: {y[best_idx]:0.2f}')

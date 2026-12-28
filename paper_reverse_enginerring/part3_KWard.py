@@ -8,10 +8,10 @@ from sklearn.metrics import adjusted_rand_score
 from tqdm import tqdm
 
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
+sys.path.append('../pygkernels')
 from _generated_kward import generated_kward
 from pygkernels.cluster import KWard
-from pygkernels.graphs.generator import StochasticBlockModel
+from pygkernels.data import StochasticBlockModel
 from pygkernels.measure import kernels
 from pygkernels.score import copeland
 

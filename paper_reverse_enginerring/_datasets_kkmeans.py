@@ -3,13 +3,14 @@ import sys
 import warnings
 from functools import partial
 
+import torch
 from sklearn.metrics import adjusted_rand_score
 from tqdm import tqdm
 
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
+sys.path.append('../pygkernels')
 from pygkernels.cluster import KKMeans as KKMeans
-from example_graphs.dataset import Datasets
+from pygkernels.data import Datasets
 from pygkernels.measure import kernels
 from pygkernels.scenario import ParallelByGraphs
 from pygkernels.util import load_or_calc_and_save, configure_logging
@@ -20,13 +21,13 @@ logger = logging.getLogger()
 
 def _calc_best_params(dataset_name, init, n_params, n_jobs):
     dataset_results = {}
-    graphs, info = Datasets()[dataset_name]
+    graph, info = Datasets()[dataset_name]
     print(info)
 
-    classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=False)
+    classic_plot = ParallelByGraphs(adjusted_rand_score, n_params, progressbar=False, ignore_errors=True)
     for measure_class in tqdm(kernels, desc=info['name']):
-        x, y, error = classic_plot.perform(partial(KKMeans, init=init), measure_class, graphs * 10, info['k'],
-                                           n_jobs=n_jobs)
+        x, y, error = classic_plot.perform(partial(KKMeans, init=init), measure_class, [graph] * 10, info['k'],
+                                           n_jobs=n_jobs, n_gpu=torch.cuda.device_count())
         dataset_results[measure_class.name] = {
             'x': x, 'y': y, 'error': error
         }
@@ -47,17 +48,16 @@ def datasets_kkmeans_any(n_params=51, n_jobs=6):
         'dolphins',
         'polbooks',
         'football',
-        'football_old',
         'karate',
-        'news_2cl_1',
-        'news_2cl_2',
-        'news_2cl_3',
-        'news_3cl_1',
-        'news_3cl_2',
-        'news_3cl_3',
-        'news_5cl_1',
-        'news_5cl_2',
-        'news_5cl_3',
+        'news_2cl1',
+        'news_2cl2',
+        'news_2cl3',
+        'news_3cl1',
+        'news_3cl2',
+        'news_3cl3',
+        'news_5cl1',
+        'news_5cl2',
+        'news_5cl3',
         'eu-core',
     ]
     init = 'any'

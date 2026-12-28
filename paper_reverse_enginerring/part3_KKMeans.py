@@ -4,20 +4,20 @@ from collections import defaultdict
 from functools import partial
 from itertools import product
 
+import torch
 from joblib import Parallel, delayed
 from scipy import stats
 from sklearn.metrics import adjusted_rand_score
 from tqdm import tqdm
 
-from pygkernels.util import load_or_calc_and_save, ddict2dict
-
 warnings.filterwarnings("ignore")
-sys.path.append('../..')
+sys.path.append('../pygkernels')
 from _generated_kkmeans import generated_kkmeans_any
 from pygkernels.cluster import KKMeans as KKMeans
-from pygkernels.graphs.generator import StochasticBlockModel
+from pygkernels.data import StochasticBlockModel
 from pygkernels.measure import kernels
 from pygkernels.score import copeland
+from pygkernels.util import load_or_calc_and_save, ddict2dict
 
 
 def _single_competition(best_params_column, edges, nodes, estimator):
@@ -27,7 +27,7 @@ def _single_competition(best_params_column, edges, nodes, estimator):
         kernel = kernel_class(edges)
         param = kernel.scaler.scale(best_param)
         K = kernel.get_K(param)
-        y_pred = estimator().fit_predict(K)
+        y_pred = estimator().fit_predict(K, A=edges)
         ari = adjusted_rand_score(nodes, y_pred)
         single_competition_best[kernel_class.name] = ari
     single_competition_score = copeland(single_competition_best.items())
@@ -42,9 +42,10 @@ def _column(column, init, estimator, best_params, n_graphs=100, n_jobs=-1,
     @load_or_calc_and_save(f'{root}/{column_str}-{init}-{best_or_percentile}.pkl')
     def _calc(n_graphs=100, n_params=None, n_jobs=-1):
         graphs, info = StochasticBlockModel(n_nodes, n_clusters, p_in=p_in, p_out=p_out).generate_graphs(n_graphs)
+        n_gpu = torch.cuda.device_count()
         single_competition_scores = Parallel(n_jobs=n_jobs)(delayed(_single_competition)(
             best_params[column], edges, nodes,
-            partial(estimator, n_clusters=n_clusters, init=init, device=graph_idx % 2)
+            partial(estimator, n_clusters=n_clusters, init=init, device=graph_idx % n_gpu if n_gpu > 0 else 'cpu')
         ) for graph_idx, (edges, nodes) in enumerate(tqdm(graphs, desc=str(column), total=n_graphs)))
         return single_competition_scores
 
