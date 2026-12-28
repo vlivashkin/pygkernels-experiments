@@ -2,7 +2,6 @@ import json
 import multiprocessing as mp
 import pickle
 import sys
-import time
 import traceback
 import argparse
 
@@ -75,7 +74,6 @@ def generate_graph(return_dict):
         A, y_true = graphs[0]
         return_dict['result'] = A, y_true, info
         # log.warning("SUCCESS! generate_graph")
-        time.sleep(50)
     except:
         # log.warning('Failure to create graph')
         pass
